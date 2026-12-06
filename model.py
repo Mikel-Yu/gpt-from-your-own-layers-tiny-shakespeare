@@ -1,0 +1,86 @@
+"""
+GPT From Your Own Layers: Tiny Shakespeare
+
+Assembled from your step-by-step solutions.
+"""
+
+import numpy as np
+
+# Step 1 - load_data
+import os
+import tempfile
+import urllib.request
+import torch
+
+TINY_SHAKESPEARE_URL = (
+    "https://raw.githubusercontent.com/karpathy/char-rnn/master/data/tinyshakespeare/input.txt"
+)
+
+def load_data(train_frac=0.9):
+    """Return (chars, encode, decode, train_data, val_data) for Tiny Shakespeare, one id per character."""
+    if not (0.0 <= train_frac <= 1.0):
+        raise ValueError(f"train_frac must be between 0.0 and 1.0, got {train_frac}")
+    
+    cache_path = os.path.join(tempfile.gettempdir(), "tinyshakespeare.txt")
+    if not os.path.exists(cache_path):
+        tmp_path = f"{cache_path}.{os.getpid()}.tmp"
+        try:
+            urllib.request.urlretrieve(TINY_SHAKESPEARE_URL, tmp_path)
+            os.replace(tmp_path, cache_path)
+        finally:
+            if os.path.exists(tmp_path):
+                os.remove(tmp_path)
+    
+    with open(cache_path, "r", encoding="utf-8") as f:
+        text = f.read()
+
+    chars = sorted(set(text))
+    stoi = {ch: i for i, ch in enumerate(chars)}
+    itos = {i: ch for i, ch in enumerate(chars)}
+
+    encode = lambda s: [stoi[c] for c in s]
+    decode = lambda ids: "".join(itos[i] for i in ids)
+
+    data = torch.tensor(encode(text), dtype=torch.long)
+    split_idx = int(train_frac * len(data))
+    train_data = data[:split_idx]
+    val_data = data[split_idx:]
+
+    return chars, encode, decode, train_data, val_data
+
+# Step 2 - get_batch (not yet solved)
+# TODO: implement
+
+# Step 3 - BigramLanguageModel (not yet solved)
+# TODO: implement
+
+# Step 4 - generate (not yet solved)
+# TODO: implement
+
+# Step 5 - train (not yet solved)
+# TODO: implement
+
+# Step 6 - estimate_loss (not yet solved)
+# TODO: implement
+
+# Step 7 - average_past (not yet solved)
+# TODO: implement
+
+# Step 8 - Head (not yet solved)
+# TODO: implement
+
+# Step 9 - MultiHeadAttention (not yet solved)
+# TODO: implement
+
+# Step 10 - FeedForward (not yet solved)
+# TODO: implement
+
+# Step 11 - LayerNorm (not yet solved)
+# TODO: implement
+
+# Step 12 - Block (not yet solved)
+# TODO: implement
+
+# Step 13 - GPTLanguageModel (not yet solved)
+# TODO: implement
+
