@@ -61,8 +61,31 @@ def get_batch(data, block_size, batch_size, generator=None):
 
     return x, y
 
-# Step 3 - BigramLanguageModel (not yet solved)
-# TODO: implement
+# Step 3 - BigramLanguageModel
+import torch
+import torch.nn as nn
+import torch.nn.functional as F
+
+class BigramLanguageModel(nn.Module):
+    def __init__(self, vocab_size):
+        """One embedding table: row i holds the logits for the token after token i."""
+        super().__init__() 
+        # each token directly predicts logits for next token from lookup table
+        self.token_embedding_table = nn.Embedding(vocab_size, vocab_size)
+
+    def forward(self, idx, targets=None):
+        """Return (logits of shape (B, T, vocab_size), loss or None)."""
+        # idx and targets both shape (B, T) tensor of ints
+        logits = self.token_embedding_table(idx) # (B, T, C)
+        if targets is None:
+            loss = None
+        else:
+            B, T, C = logits.shape
+            logits = logits.view(B*T, C)
+            targets = targets.view(B*T)
+
+            loss = F.cross_entropy(logits, targets)
+        return (logits, loss)
 
 # Step 4 - generate (not yet solved)
 # TODO: implement
