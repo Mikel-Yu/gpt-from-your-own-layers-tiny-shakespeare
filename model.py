@@ -87,8 +87,29 @@ class BigramLanguageModel(nn.Module):
             loss = F.cross_entropy(logits, targets)
         return (logits, loss)
 
-# Step 4 - generate (not yet solved)
-# TODO: implement
+# Step 4 - generate
+import torch
+import torch.nn.functional as F
+
+def generate(model, idx, max_new_tokens, block_size, generator=None):
+    """Append max_new_tokens sampled tokens to idx (B, T), cropping the context to block_size."""
+    # idx is shape (B, T) of indices in current context
+
+    for _ in range(max_new_tokens): 
+        # crop index
+        idx_cond = idx[:, -block_size:]
+        # get preds
+        logits, _ = model(idx_cond)
+        # only last time step
+        logits = logits[:, -1, :] # shape (B, C)
+        # softmax
+        probs = F.softmax(logits, dim=-1) # still shape (B, C)
+        # sample from dist
+        idx_next = torch.multinomial(probs, num_samples=1, generator=generator)
+        # append sampled index to running seq
+        idx = torch.cat((idx, idx_next), dim=1) # (B, T+1)
+    
+    return idx
 
 # Step 5 - train (not yet solved)
 # TODO: implement
