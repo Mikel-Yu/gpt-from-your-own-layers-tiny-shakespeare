@@ -149,8 +149,19 @@ def estimate_loss(model, splits, block_size, batch_size, eval_iters, generator=N
     model.train()
     return output
 
-# Step 7 - average_past (not yet solved)
-# TODO: implement
+# Step 7 - average_past
+import torch
+import torch.nn.functional as F
+
+def average_past(x):
+    """Position t of the output is the mean of x[:, :t + 1], computed with a masked softmax and a matrix multiply."""
+    _, T, _ = x.shape # (B, T, C)
+    mask = torch.tril(torch.ones(T, T))
+    weights = torch.zeros((T,T))
+    weights = weights.masked_fill(mask == 0, float('-inf'))
+    weights = F.softmax(weights, dim=-1)
+
+    return weights @ x # (T, T) @ (B, T, C) -> (B, T, C)
 
 # Step 8 - Head (not yet solved)
 # TODO: implement
