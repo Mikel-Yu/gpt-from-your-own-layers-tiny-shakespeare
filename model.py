@@ -161,6 +161,7 @@ def average_past(x):
     weights = torch.zeros((T,T))
     # mask future positions as -inf
     weights = weights.masked_fill(mask == 0, float('-inf')) 
+    # adjust weights to 1 / (t + 1) for non-masked, 0 for masked
     weights = F.softmax(weights, dim=-1)
 
     return weights @ x # (T, T) @ (B, T, C) -> (B, T, C)
