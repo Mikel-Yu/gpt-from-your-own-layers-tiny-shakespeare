@@ -156,9 +156,11 @@ import torch.nn.functional as F
 def average_past(x):
     """Position t of the output is the mean of x[:, :t + 1], computed with a masked softmax and a matrix multiply."""
     _, T, _ = x.shape # (B, T, C)
+    # position (t, s) valid if s <= t, a past token
     mask = torch.tril(torch.ones(T, T))
     weights = torch.zeros((T,T))
-    weights = weights.masked_fill(mask == 0, float('-inf'))
+    # mask future positions as -inf
+    weights = weights.masked_fill(mask == 0, float('-inf')) 
     weights = F.softmax(weights, dim=-1)
 
     return weights @ x # (T, T) @ (B, T, C) -> (B, T, C)
