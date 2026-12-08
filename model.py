@@ -124,7 +124,7 @@ def train(model, data, block_size, batch_size, steps, lr=1e-3, generator=None):
         xb, yb = get_batch(data, block_size, batch_size, generator)
 
         # eval loss
-        logits, loss = model(xb, yb)
+        _, loss = model(xb, yb)
         optimizer.zero_grad(set_to_none=True)
         loss.backward()
         optimizer.step()
