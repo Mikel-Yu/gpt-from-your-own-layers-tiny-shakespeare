@@ -253,8 +253,24 @@ class LayerNorm(nn.Module):
         xhat = (x - mean) / torch.sqrt(var + self.eps)
         return self.gamma * xhat + self.beta
 
-# Step 12 - Block (not yet solved)
-# TODO: implement
+# Step 12 - Block
+import torch.nn as nn
+
+class Block(nn.Module):
+    def __init__(self, n_embd, n_head, block_size, dropout=0.0):
+        """Multi-head attention with n_head heads of n_embd // n_head, a feed-forward layer, and two layer norms."""
+        super().__init__()
+        head_size = n_embd // n_head
+        self.sa = MultiHeadAttention(n_head, head_size, n_embd, block_size, dropout)
+        self.ffwd = FeedForward(n_embd, dropout)
+        self.ln1 = LayerNorm(n_embd)
+        self.ln2 = LayerNorm(n_embd)
+
+    def forward(self, x):
+        """Pre-norm residual: x + sa(ln1(x)), then x + ffwd(ln2(x))."""
+        x = x + self.sa(self.ln1(x))
+        x = x + self.ffwd(self.ln2(x))
+        return x
 
 # Step 13 - GPTLanguageModel (not yet solved)
 # TODO: implement
