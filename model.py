@@ -166,8 +166,35 @@ def average_past(x):
 
     return weights @ x # (T, T) @ (B, T, C) -> (B, T, C)
 
-# Step 8 - Head (not yet solved)
-# TODO: implement
+# Step 8 - Head
+import torch
+import torch.nn as nn
+import torch.nn.functional as F
+
+class Head(nn.Module):
+    def __init__(self, n_embd, head_size, block_size, dropout=0.0):
+        """key, query and value projections, a registered tril buffer, and dropout on the attention weights."""
+        super().__init__()
+        self.head_size = head_size
+        self.key = nn.Linear(n_embd, head_size, bias=False)
+        self.query = nn.Linear(n_embd, head_size, bias=False)
+        self.value = nn.Linear(n_embd, head_size, bias=False)
+        self.register_buffer("tril", torch.tril(torch.ones(block_size, block_size)))
+        self.dropout = nn.Dropout(dropout)
+
+
+    def forward(self, x):
+        """(B, T, n_embd) -> (B, T, head_size): scaled, causally masked attention."""
+        _, T, _ = x.shape
+        k = self.key(x)
+        q = self.query(x)
+        v = self.value(x)
+        weights = q @ k.transpose(-2, -1) * self.head_size ** -0.5
+        weights = weights.masked_fill(self.tril[:T, :T] == 0, float('-inf'))
+        weights = F.softmax(weights, dim=-1)
+        weights = self.dropout(weights)
+
+        return weights @ v
 
 # Step 9 - MultiHeadAttention (not yet solved)
 # TODO: implement
